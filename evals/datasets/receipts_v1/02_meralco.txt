@@ -1,0 +1,6 @@
+MERALCO
+Electric Bill Payment
+Payment date: Dec 10, 2026
+Account no. 1234 5678 90
+Amount Due 2,315.40
+Paid via GCash

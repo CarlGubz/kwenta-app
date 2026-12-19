@@ -1,0 +1,8 @@
+{
+  "01_hardware.txt": {"vendor": "SAMPLE HARDWARE TRADING", "date": "2026-12-18", "total": 1040.00, "kind": "expense", "account_code": "6500"},
+  "02_meralco.txt": {"vendor": "MERALCO", "date": "2026-12-10", "total": 2315.40, "kind": "expense", "account_code": "6100"},
+  "03_sales_notebook.txt": {"vendor": null, "date": "2026-12-17", "total": 883.00, "kind": "sale", "account_code": "4000"},
+  "04_wholesale.txt": {"vendor": "METRO WHOLESALE SUPPLY CORP", "date": "2026-12-15", "total": 4155.00, "kind": "expense", "account_code": "5000"},
+  "05_fuel.txt": {"vendor": "PETRON STATION - MARIKINA", "date": "2026-12-16", "total": 1254.60, "kind": "expense", "account_code": "6300"},
+  "06_globe_load.txt": {"vendor": "GLOBE LOAD RETAILER", "date": "2026-12-14", "total": 999.00, "kind": "expense", "account_code": "6700"}
+}

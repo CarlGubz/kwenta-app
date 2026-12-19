@@ -1,0 +1,61 @@
+# Local stack: PostgreSQL + Azurite (Blob emulator) + API + worker + web.
+#   cp apps/api/.env.example apps/api/.env   # optional: add Azure keys
+#   docker compose up --build
+#   docker compose exec api python -m kuwenta.cli demo
+# Then open http://localhost:3000 (demo@example.com / demo-password-123).
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kuwenta
+      POSTGRES_PASSWORD: kuwenta
+      POSTGRES_DB: kuwenta
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kuwenta"]
+      interval: 3s
+      retries: 20
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite-blob --blobHost 0.0.0.0 --loose
+    ports: ["10000:10000"]
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    env_file:
+      - path: apps/api/.env
+        required: false
+    environment: &backend_env
+      DATABASE_URL: postgresql+psycopg://kuwenta:kuwenta@db:5432/kuwenta
+      STORAGE_BACKEND: azure
+      BLOB_CONNECTION_STRING: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;"
+      BLOB_CONTAINER: documents
+      AUTH_SECRET: ${AUTH_SECRET:-local-dev-secret-change-me-0123456789abcdef}
+      CORS_ORIGINS: http://localhost:3000
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      azurite: { condition: service_started }
+
+  worker:
+    build: { context: ., dockerfile: workers/extraction/Dockerfile }
+    env_file:
+      - path: apps/api/.env
+        required: false
+    environment: *backend_env
+    depends_on:
+      api: { condition: service_started }
+
+  web:
+    build:
+      context: apps/web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:

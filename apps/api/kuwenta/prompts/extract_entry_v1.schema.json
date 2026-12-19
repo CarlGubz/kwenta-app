@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["doc_type", "kind", "vendor", "date", "total", "vat", "line_items", "payment_method", "account_hint", "confidence"],
+  "properties": {
+    "doc_type": {"type": "string", "enum": ["receipt", "invoice", "sales_record", "other"]},
+    "kind": {"type": "string", "enum": ["expense", "sale"]},
+    "vendor": {"type": ["string", "null"]},
+    "date": {"type": ["string", "null"]},
+    "total": {"type": ["number", "null"]},
+    "vat": {"type": ["number", "null"]},
+    "line_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item", "qty", "unit_price", "amount"],
+        "properties": {
+          "item": {"type": "string"},
+          "qty": {"type": ["number", "null"]},
+          "unit_price": {"type": ["number", "null"]},
+          "amount": {"type": ["number", "null"]}
+        }
+      }
+    },
+    "payment_method": {"type": ["string", "null"]},
+    "account_hint": {"type": ["string", "null"]},
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vendor", "date", "total"],
+      "properties": {
+        "vendor": {"type": "number"},
+        "date": {"type": "number"},
+        "total": {"type": "number"}
+      }
+    }
+  }
+}
